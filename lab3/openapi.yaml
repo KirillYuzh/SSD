@@ -1,12 +1,10 @@
 openapi: 3.1.0
 info:
   title: Приют и передача животных в семью
-  description: "REST API приюта: животные, вольеры, заявки на усыновление, акты пе\
-    редачи, пользователи. Даты и время проставляет сервер, в запросах не передаютс\
-    я."
+  description: REST API приюта
   version: 1.0.0
 servers:
-- url: http://127.0.0.1:8080
+- url: http://localhost:8080
   description: Generated server url
 tags:
 - name: Животные
@@ -657,8 +655,8 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiError"
-        "204":
-          description: No Content
+        "200":
+          description: OK
     patch:
       tags:
       - Пользователи
@@ -771,8 +769,8 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiError"
-        "204":
-          description: No Content
+        "200":
+          description: OK
     patch:
       tags:
       - Вольеры
@@ -885,8 +883,8 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiError"
-        "204":
-          description: No Content
+        "200":
+          description: OK
     patch:
       tags:
       - Животные
@@ -999,8 +997,8 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiError"
-        "204":
-          description: No Content
+        "200":
+          description: OK
     patch:
       tags:
       - Акты передачи
@@ -1113,8 +1111,8 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiError"
-        "204":
-          description: No Content
+        "200":
+          description: OK
     patch:
       tags:
       - Заявки на усыновление
