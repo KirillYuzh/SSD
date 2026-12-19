@@ -12,13 +12,13 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.NullSecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
@@ -36,6 +36,14 @@ public class SecurityConfig {
         HttpSecurity http,
         ObjectMapper objectMapper
     ) throws Exception {
+        AuthenticationEntryPoint entryPoint = (request, response, exception) ->
+            writeError(
+                objectMapper,
+                request,
+                response,
+                HttpStatus.UNAUTHORIZED,
+                "Требуется аутентификация"
+            );
         http.csrf(csrf ->
             csrf
                 .csrfTokenRepository(
@@ -66,18 +74,10 @@ public class SecurityConfig {
                     .anyRequest()
                     .authenticated()
             )
-            .httpBasic(Customizer.withDefaults())
+            .httpBasic(basic -> basic.authenticationEntryPoint(entryPoint))
             .exceptionHandling(handling ->
                 handling
-                    .authenticationEntryPoint((request, response, exception) ->
-                        writeError(
-                            objectMapper,
-                            request,
-                            response,
-                            HttpStatus.UNAUTHORIZED,
-                            "Требуется аутентификация"
-                        )
-                    )
+                    .authenticationEntryPoint(entryPoint)
                     .accessDeniedHandler((request, response, exception) ->
                         writeError(
                             objectMapper,

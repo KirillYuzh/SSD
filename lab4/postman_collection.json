@@ -4,12 +4,34 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "csrfToken", "value": "" },
-    { "key": "newUserId", "value": "" },
-    { "key": "animalId", "value": "" },
-    { "key": "applicationId", "value": "" },
-    { "key": "recordId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "csrfToken",
+      "value": ""
+    },
+    {
+      "key": "newUserId",
+      "value": ""
+    },
+    {
+      "key": "animalId",
+      "value": ""
+    },
+    {
+      "key": "applicationId",
+      "value": ""
+    },
+    {
+      "key": "withdrawnApplicationId",
+      "value": ""
+    },
+    {
+      "key": "recordId",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -19,7 +41,9 @@
           "name": "Получить CSRF-токен",
           "request": {
             "method": "GET",
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "url": "{{baseUrl}}/api/auth/csrf"
           },
           "event": [
@@ -28,7 +52,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"csrfToken\", pm.response.json().token);"
+                  "pm.collectionVariables.set(\"csrfToken\", pm.response.json().token);",
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
                 ]
               }
             }
@@ -38,9 +65,24 @@
           "name": "Запрос без аутентификации",
           "request": {
             "method": "GET",
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "url": "{{baseUrl}}/api/animals"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Чтение заявителем",
@@ -49,12 +91,31 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "petrov" },
-                { "key": "password", "value": "Petrov12345" }
+                {
+                  "key": "username",
+                  "value": "petrov"
+                },
+                {
+                  "key": "password",
+                  "value": "Petrov12345"
+                }
               ]
             },
             "url": "{{baseUrl}}/api/animals"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Заблокированная учётная запись",
@@ -63,12 +124,31 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "kozlova" },
-                { "key": "password", "value": "Kozlova12345" }
+                {
+                  "key": "username",
+                  "value": "kozlova"
+                },
+                {
+                  "key": "password",
+                  "value": "Kozlova12345"
+                }
               ]
             },
             "url": "{{baseUrl}}/api/animals"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Неверный пароль",
@@ -77,26 +157,57 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "petrov" },
-                { "key": "password", "value": "wrong" }
+                {
+                  "key": "username",
+                  "value": "petrov"
+                },
+                {
+                  "key": "password",
+                  "value": "wrong"
+                }
               ]
             },
             "url": "{{baseUrl}}/api/animals"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Регистрация",
           "request": {
             "method": "POST",
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"username\": \"orlov\", \"fullName\": \"Павел Орлов\", \"email\": \"orlov@example.com\", \"password\": \"Orlov12345!\", \"role\": \"STAFF\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/auth/register"
           },
@@ -106,7 +217,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"newUserId\", pm.response.json().id);"
+                  "pm.collectionVariables.set(\"newUserId\", pm.response.json().id);",
+                  "pm.test(\"Статус 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
                 ]
               }
             }
@@ -116,35 +230,85 @@
           "name": "Повторная регистрация",
           "request": {
             "method": "POST",
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"username\": \"orlov\", \"fullName\": \"Павел Орлов\", \"email\": \"other@example.com\", \"password\": \"Orlov12345!\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/auth/register"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Слабый пароль",
           "request": {
             "method": "POST",
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"username\": \"weak\", \"fullName\": \"Слабый Пароль\", \"email\": \"weak@example.com\", \"password\": \"short1\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/auth/register"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Текущая учётная запись",
@@ -153,12 +317,31 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "orlov" },
-                { "key": "password", "value": "Orlov12345!" }
+                {
+                  "key": "username",
+                  "value": "orlov"
+                },
+                {
+                  "key": "password",
+                  "value": "Orlov12345!"
+                }
               ]
             },
             "url": "{{baseUrl}}/api/auth/me"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -172,12 +355,31 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
             "url": "{{baseUrl}}/api/users"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Свой профиль",
@@ -186,12 +388,31 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "petrov" },
-                { "key": "password", "value": "Petrov12345" }
+                {
+                  "key": "username",
+                  "value": "petrov"
+                },
+                {
+                  "key": "password",
+                  "value": "Petrov12345"
+                }
               ]
             },
             "url": "{{baseUrl}}/api/users/1"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Чужой профиль",
@@ -200,12 +421,31 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "petrov" },
-                { "key": "password", "value": "Petrov12345" }
+                {
+                  "key": "username",
+                  "value": "petrov"
+                },
+                {
+                  "key": "password",
+                  "value": "Petrov12345"
+                }
               ]
             },
             "url": "{{baseUrl}}/api/users/2"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Изменение своего профиля",
@@ -214,21 +454,50 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "orlov" },
-                { "key": "password", "value": "Orlov12345!" }
+                {
+                  "key": "username",
+                  "value": "orlov"
+                },
+                {
+                  "key": "password",
+                  "value": "Orlov12345!"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"email\": \"pavel.orlov@example.com\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/users/{{newUserId}}"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Создание пользователя заявителем",
@@ -237,21 +506,50 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "petrov" },
-                { "key": "password", "value": "Petrov12345" }
+                {
+                  "key": "username",
+                  "value": "petrov"
+                },
+                {
+                  "key": "password",
+                  "value": "Petrov12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"username\": \"tester\", \"fullName\": \"Тест Тестов\", \"email\": \"tester@example.com\", \"password\": \"Tester12345\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/users"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Смена состояния заявителем",
@@ -260,21 +558,50 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "sidorova" },
-                { "key": "password", "value": "Sidorova12345" }
+                {
+                  "key": "username",
+                  "value": "sidorova"
+                },
+                {
+                  "key": "password",
+                  "value": "Sidorova12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"status\": \"BLOCKED\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/users/2/state"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -288,18 +615,34 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"name\": \"Рыжик\", \"species\": \"Кошка\", \"age\": 2}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/animals"
           },
@@ -309,7 +652,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"animalId\", pm.response.json().id);"
+                  "pm.collectionVariables.set(\"animalId\", pm.response.json().id);",
+                  "pm.test(\"Статус 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
                 ]
               }
             }
@@ -322,21 +668,50 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "petrov" },
-                { "key": "password", "value": "Petrov12345" }
+                {
+                  "key": "username",
+                  "value": "petrov"
+                },
+                {
+                  "key": "password",
+                  "value": "Petrov12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"name\": \"Тайсон\", \"species\": \"Собака\", \"age\": 4}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/animals"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Создание без CSRF-токена",
@@ -345,18 +720,46 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"name\": \"Тайсон\", \"species\": \"Собака\", \"age\": 4}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/animals"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Изменение животного",
@@ -365,21 +768,50 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"age\": 3}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/animals/{{animalId}}"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Размещение: вид не подходит вольеру",
@@ -388,21 +820,102 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"enclosureId\": 2}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/animals/3/placement"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Размещение животного в вольере",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/animals/{{animalId}}/placement",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"enclosureId\": 2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -416,18 +929,34 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "petrov" },
-                { "key": "password", "value": "Petrov12345" }
+                {
+                  "key": "username",
+                  "value": "petrov"
+                },
+                {
+                  "key": "password",
+                  "value": "Petrov12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"animalId\": {{animalId}}, \"motivation\": \"Готов забрать кошку домой\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/adoption-applications"
           },
@@ -437,7 +966,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"applicationId\", pm.response.json().id);"
+                  "pm.collectionVariables.set(\"applicationId\", pm.response.json().id);",
+                  "pm.test(\"Статус 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
                 ]
               }
             }
@@ -450,12 +982,31 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "sidorova" },
-                { "key": "password", "value": "Sidorova12345" }
+                {
+                  "key": "username",
+                  "value": "sidorova"
+                },
+                {
+                  "key": "password",
+                  "value": "Sidorova12345"
+                }
               ]
             },
             "url": "{{baseUrl}}/api/adoption-applications/{{applicationId}}"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Правка чужой заявки",
@@ -464,21 +1015,50 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "sidorova" },
-                { "key": "password", "value": "Sidorova12345" }
+                {
+                  "key": "username",
+                  "value": "sidorova"
+                },
+                {
+                  "key": "password",
+                  "value": "Sidorova12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"motivation\": \"Другая мотивация\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/adoption-applications/{{applicationId}}"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Правка своей заявки",
@@ -487,21 +1067,142 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "petrov" },
-                { "key": "password", "value": "Petrov12345" }
+                {
+                  "key": "username",
+                  "value": "petrov"
+                },
+                {
+                  "key": "password",
+                  "value": "Petrov12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"motivation\": \"Готов забрать кошку домой, есть переноска\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/adoption-applications/{{applicationId}}"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создание дополнительной заявки",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/adoption-applications",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "sidorova"
+                },
+                {
+                  "key": "password",
+                  "value": "Sidorova12345"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"animalId\": 4, \"motivation\": \"Хочу забрать Барсика\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"withdrawnApplicationId\", pm.response.json().id);",
+                  "pm.test(\"Статус 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отзыв своей заявки",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/adoption-applications/{{withdrawnApplicationId}}/withdrawal",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "sidorova"
+                },
+                {
+                  "key": "password",
+                  "value": "Sidorova12345"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Отзыв чужой заявки",
@@ -510,13 +1211,37 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "sidorova" },
-                { "key": "password", "value": "Sidorova12345" }
+                {
+                  "key": "username",
+                  "value": "sidorova"
+                },
+                {
+                  "key": "password",
+                  "value": "Sidorova12345"
+                }
               ]
             },
-            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }],
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/api/adoption-applications/{{applicationId}}/withdrawal"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Одобрение заявителем",
@@ -525,13 +1250,37 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "petrov" },
-                { "key": "password", "value": "Petrov12345" }
+                {
+                  "key": "username",
+                  "value": "petrov"
+                },
+                {
+                  "key": "password",
+                  "value": "Petrov12345"
+                }
               ]
             },
-            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }],
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/api/adoption-applications/{{applicationId}}/approval"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Одобрение сотрудником",
@@ -540,13 +1289,76 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
-            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }],
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/api/adoption-applications/{{applicationId}}/approval"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отклонение заявки",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/adoption-applications/2/rejection",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Подготовка акта",
@@ -555,18 +1367,34 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"applicationId\": {{applicationId}}}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/animal-handover-records"
           },
@@ -576,7 +1404,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"recordId\", pm.response.json().id);"
+                  "pm.collectionVariables.set(\"recordId\", pm.response.json().id);",
+                  "pm.test(\"Статус 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
                 ]
               }
             }
@@ -589,13 +1420,37 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
-            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }],
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/api/animal-handover-records/{{recordId}}"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Подтверждение передачи",
@@ -604,21 +1459,50 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"status\": \"CONFIRMED\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/animal-handover-records/1"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Возврат животного",
@@ -627,13 +1511,37 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
-            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }],
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/api/animal-handover-records/1/return"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Блокировка учётной записи",
@@ -642,21 +1550,50 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"status\": \"BLOCKED\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/users/2/state"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Заблокированный пользователь",
@@ -665,12 +1602,31 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "sidorova" },
-                { "key": "password", "value": "Sidorova12345" }
+                {
+                  "key": "username",
+                  "value": "sidorova"
+                },
+                {
+                  "key": "password",
+                  "value": "Sidorova12345"
+                }
               ]
             },
             "url": "{{baseUrl}}/api/animals"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Разблокировка учётной записи",
@@ -679,21 +1635,50 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\"status\": \"ACTIVE\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/users/2/state"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Разблокированный пользователь",
@@ -702,12 +1687,31 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "sidorova" },
-                { "key": "password", "value": "Sidorova12345" }
+                {
+                  "key": "username",
+                  "value": "sidorova"
+                },
+                {
+                  "key": "password",
+                  "value": "Sidorova12345"
+                }
               ]
             },
             "url": "{{baseUrl}}/api/animals"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -721,13 +1725,76 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
-            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }],
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/api/adoption-applications/{{applicationId}}"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удалить отозванную заявку",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/adoption-applications/{{withdrawnApplicationId}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Удалить животное",
@@ -736,13 +1803,37 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
-            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }],
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/api/animals/{{animalId}}"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Удалить пользователя",
@@ -751,13 +1842,37 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
-            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }],
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/api/users/{{newUserId}}"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Удаление: у животного есть заявки",
@@ -766,13 +1881,37 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
-            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }],
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/api/animals/1"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Удаление: в вольере есть животные",
@@ -781,13 +1920,37 @@
             "auth": {
               "type": "basic",
               "basic": [
-                { "key": "username", "value": "staff" },
-                { "key": "password", "value": "Staff12345" }
+                {
+                  "key": "username",
+                  "value": "staff"
+                },
+                {
+                  "key": "password",
+                  "value": "Staff12345"
+                }
               ]
             },
-            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{csrfToken}}" }],
-            "url": "{{baseUrl}}/api/enclosures/3"
-          }
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/enclosures/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
